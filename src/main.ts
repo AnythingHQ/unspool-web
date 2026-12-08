@@ -59,9 +59,12 @@ async function boot() {
   if (!window.isSecureContext || !crypto.subtle || !window.RTCPeerConnection) {
     throw new Error('Open Unspool over HTTPS in Safari on iPhone or Chrome on Mac.');
   }
-  if (role === 'receive' && (!window.showDirectoryPicker || !navigator.locks)) {
+  const hasFolderPicker = typeof window.showDirectoryPicker === 'function';
+  if (role === 'receive' && (!hasFolderPicker || !navigator.locks)) {
     button('folder').disabled = true;
-    status('Open this page in desktop Chrome or Brave to choose an archive folder and show the pairing QR.');
+    status(hasFolderPicker
+      ? 'Open this page in desktop Chrome to receive files. This browser cannot reserve the archive folder for one tab at a time.'
+      : 'The archive folder picker is unavailable. Open this page in desktop Chrome, or enable File System Access API at brave://flags/#file-system-access-api in Brave and relaunch.');
     return;
   }
   const config = await api<{ stun: string | null; google: boolean; signal_origin?: string | null }>('/config');

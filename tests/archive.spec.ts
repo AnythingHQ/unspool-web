@@ -104,7 +104,9 @@ async function inspectArchive(mac: Page) {
 test('explains the QR requirement when the browser has no archive folder picker', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'showDirectoryPicker', { value: undefined }));
   await page.goto('/?view=receive');
-  await expect(page.getByRole('status')).toContainText('Open this page in desktop Chrome or Brave');
+  const status = page.getByRole('status');
+  await expect(status).toContainText('Open this page in desktop Chrome');
+  await expect(status).toContainText('brave://flags/#file-system-access-api');
   await expect(page.getByRole('button', { name: 'Choose archive folder' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Show pairing QR' })).toBeDisabled();
 });
